@@ -1,0 +1,4 @@
+{
+  "_설명": "인스타 릴스 예약표. Claude가 항목을 추가하고, GitHub Actions(ig-publish)가 게시 시간이 되면 올린다. account: adult=taekwon_fight, kids=canaan_tkd_kids, combat=canaan_tkd_combat. publish_at은 +09:00 한국 시간. status: scheduled → published / error / overdue_hold",
+  "posts": []
+}

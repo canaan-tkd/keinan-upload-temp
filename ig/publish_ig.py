@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""케이넌 태권도 인스타 릴스 자동 게시 (Instagram API with Instagram Login).
+
+ig/schedule.json 에서 게시 시간이 된 항목을 찾아 해당 계정에 릴스로 올린다.
+- 영상은 이 저장소에 있는 파일을 Meta 서버로 직접 업로드한다(resumable upload).
+- 토큰은 GitHub Secrets(IG_TOKEN_ADULT / IG_TOKEN_KIDS / IG_TOKEN_COMBAT)에서만 읽는다.
+- 토큰의 계정 이름이 예상과 다르면 절대 올리지 않는다(잘못된 계정 게시 방지).
+- 게시 시간보다 12시간 넘게 지난 항목은 올리지 않고 overdue_hold 로 둔다(밀린 영상 한꺼번에 올라가는 것 방지).
+"""
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+API_VER = os.environ.get("IG_API_VERSION", "v25.0")
+GRAPH = f"https://graph.instagram.com/{API_VER}"
+RUPLOAD = f"https://rupload.facebook.com/ig-api-upload/{API_VER}"
+SCHEDULE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schedule.json")
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+ACCOUNTS = {
+    "adult": {"secret": "IG_TOKEN_ADULT", "username": "taekwon_fight"},
+    "kids": {"secret": "IG_TOKEN_KIDS", "username": "canaan_tkd_kids"},
+    "combat": {"secret": "IG_TOKEN_COMBAT", "username": "canaan_tkd_combat"},
+}
+MAX_ATTEMPTS = 3
+STALE_HOURS = 12
+MAX_PER_RUN = 3
+DRY_RUN = os.environ.get("DRY_RUN") == "1"
+
+
+class ApiError(Exception):
+    pass
+
+
+def now_utc():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def call(method, url, params=None, data=None, headers=None, timeout=120):
+    if params:
+        url = url + ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
+    body = data
+    if isinstance(data, dict):
+        body = urllib.parse.urlencode(data).encode()
+    req = urllib.request.Request(url, data=body, method=method, headers=headers or {})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode() or "{}")
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode(errors="replace")[:500]
+        raise ApiError(f"HTTP {e.code}: {detail}") from None
+
+
+def who_am_i(token):
+    me = call("GET", f"{GRAPH}/me", {"fields": "user_id,username", "access_token": token})
+    return str(me.get("user_id") or me.get("id")), me.get("username", "")
+
+
+def publish_reel(token, user_id, video_path, caption, share_to_feed=True):
+    size = os.path.getsize(video_path)
+    # 1) 컨테이너 만들기 (resumable)
+    c = call("POST", f"{GRAPH}/{user_id}/media", data={
+        "media_type": "REELS",
+        "upload_type": "resumable",
+        "caption": caption,
+        "share_to_feed": "true" if share_to_feed else "false",
+        "access_token": token,
+    })
+    cid = c["id"]
+    # 2) 영상 올리기
+    with open(video_path, "rb") as f:
+        call("POST", f"{RUPLOAD}/{cid}", data=f.read(), headers={
+            "Authorization": f"OAuth {token}",
+            "offset": "0",
+            "file_size": str(size),
+        }, timeout=600)
+    # 3) 처리 끝날 때까지 기다리기 (최대 10분)
+    status = ""
+    for _ in range(60):
+        s = call("GET", f"{GRAPH}/{cid}", {"fields": "status_code,status", "access_token": token})
+        status = s.get("status_code", "")
+        if status == "FINISHED":
+            break
+        if status in ("ERROR", "EXPIRED"):
+            raise ApiError(f"container {status}: {s.get('status', '')}")
+        time.sleep(10)
+    else:
+        raise ApiError(f"container not ready (last status {status})")
+    # 4) 게시
+    p = call("POST", f"{GRAPH}/{user_id}/media_publish", data={"creation_id": cid, "access_token": token})
+    media_id = p["id"]
+    permalink = ""
+    try:
+        permalink = call("GET", f"{GRAPH}/{media_id}", {"fields": "permalink", "access_token": token}).get("permalink", "")
+    except ApiError:
+        pass
+    return media_id, permalink
+
+
+def main():
+    with open(SCHEDULE, encoding="utf-8") as f:
+        sched = json.load(f)
+    posts = sched.get("posts", [])
+    now = now_utc()
+    identity = {}
+    errors = 0
+    done = 0
+
+    for post in posts:
+        if post.get("status") != "scheduled":
+            continue
+        due = dt.datetime.fromisoformat(post["publish_at"])
+        if due.tzinfo is None:
+            raise SystemExit(f"{post['id']}: publish_at needs a UTC offset")
+        if due > now:
+            continue
+        if now - due > dt.timedelta(hours=STALE_HOURS):
+            post["status"] = "overdue_hold"
+            post["note"] = f"{STALE_HOURS}시간 넘게 지나 올리지 않음 — 시간 다시 정해야 함"
+            print(f"[hold] {post['id']} overdue")
+            continue
+        if done >= MAX_PER_RUN:
+            break
+
+        acct = ACCOUNTS.get(post.get("account"))
+        if not acct:
+            post["status"] = "error"
+            post["note"] = f"알 수 없는 account: {post.get('account')}"
+            errors += 1
+            continue
+        token = os.environ.get(acct["secret"], "").strip()
+        if not token:
+            print(f"[skip] {post['id']}: {acct['secret']} 없음 (아직 연결 전)")
+            continue
+        video = os.path.join(REPO_ROOT, post["video"])
+        if not os.path.isfile(video):
+            post["status"] = "error"
+            post["note"] = f"영상 파일 없음: {post['video']}"
+            errors += 1
+            continue
+
+        try:
+            if acct["secret"] not in identity:
+                identity[acct["secret"]] = who_am_i(token)
+            user_id, username = identity[acct["secret"]]
+            if username.lower() != acct["username"]:
+                post["status"] = "error"
+                post["note"] = f"토큰 계정({username})이 예상({acct['username']})과 다름 — 게시 안 함"
+                errors += 1
+                continue
+            if DRY_RUN:
+                print(f"[dry-run] would publish {post['id']} to @{username}")
+                continue
+            media_id, permalink = publish_reel(token, user_id, video, post["caption"], post.get("share_to_feed", True))
+            post["status"] = "published"
+            post["published_at"] = now_utc().isoformat(timespec="seconds")
+            post["media_id"] = media_id
+            post["permalink"] = permalink
+            post.pop("note", None)
+            done += 1
+            print(f"[ok] {post['id']} -> @{username} {permalink}")
+        except (ApiError, KeyError, OSError) as e:
+            post["attempts"] = post.get("attempts", 0) + 1
+            post["note"] = str(e)[:300]
+            if post["attempts"] >= MAX_ATTEMPTS:
+                post["status"] = "error"
+            errors += 1
+            print(f"[fail] {post['id']}: {post['note']}")
+
+    with open(SCHEDULE, "w", encoding="utf-8") as f:
+        json.dump(sched, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    if errors:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
