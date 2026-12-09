@@ -1,0 +1,30 @@
+name: ig-audio-search
+
+# 인스타 음악 목록을 검색한다(게시 없음).
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "검색어 (비우면 인기 음악)"
+        default: ""
+      account:
+        description: "adult / kids / combat"
+        default: "adult"
+
+permissions:
+  contents: read
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Search Instagram audio
+        env:
+          IG_TOKEN_ADULT: ${{ secrets.IG_TOKEN_ADULT }}
+          IG_TOKEN_KIDS: ${{ secrets.IG_TOKEN_KIDS }}
+          IG_TOKEN_COMBAT: ${{ secrets.IG_TOKEN_COMBAT }}
+          QUERY: ${{ github.event.inputs.query }}
+          ACCOUNT: ${{ github.event.inputs.account }}
+        run: python3 ig/audio_search.py
