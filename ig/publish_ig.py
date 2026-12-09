@@ -119,21 +119,32 @@ def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True)
 
 
 def check():
-    """토큰만 확인한다(게시 없음). CHECK_ONLY=1 일 때 실행."""
+    """토큰만 확인한다(게시 없음). CHECK_ONLY=1 일 때 실행.
+
+    토큰마다 세 계정 중 어느 계정을 읽을 수 있는지 모두 알려 준다.
+    """
     bad = 0
     for name, acct in ACCOUNTS.items():
         token = os.environ.get(acct["secret"], "").strip()
         if not token:
             print(f"[none] {name}: {acct['secret']} 없음")
             continue
+        can = []
+        for other in ACCOUNTS.values():
+            try:
+                me = call("GET", f"{GRAPH_FB}/{other['ig_id']}", {"fields": "username", "access_token": token})
+                if me.get("username"):
+                    can.append(me["username"])
+            except ApiError:
+                pass
         try:
             graph, uid, username = who_am_i(token, acct["ig_id"])
             ok = username.lower() == acct["username"]
             host = graph.split("/")[2]
-            print(f"[{'ok' if ok else 'WRONG'}] {name}: @{username} ({host})")
+            print(f"[{'ok' if ok else 'WRONG'}] {name}: @{username} ({host}) / 읽을 수 있는 계정: {can}")
             bad += 0 if ok else 1
         except ApiError as e:
-            print(f"[fail] {name}: {str(e)[:300]}")
+            print(f"[fail] {name}: 읽을 수 있는 계정: {can} / {str(e)[:300]}")
             bad += 1
     sys.exit(1 if bad else 0)
 
