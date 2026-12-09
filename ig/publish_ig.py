@@ -77,16 +77,24 @@ def who_am_i(token, ig_id):
         raise ApiError(f"facebook: {first} / instagram: {e}") from None
 
 
-def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True):
+def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True, audio=None):
     size = os.path.getsize(video_path)
     # 1) 컨테이너 만들기 (resumable)
-    c = call("POST", f"{GRAPH}/{user_id}/media", data={
+    fields = {
         "media_type": "REELS",
         "upload_type": "resumable",
         "caption": caption,
         "share_to_feed": "true" if share_to_feed else "false",
         "access_token": token,
-    })
+    }
+    if audio and audio.get("audio_id"):
+        # 인스타 음악 붙이기: audio_volume = 음악 크기, video_volume = 영상 원래 소리 크기 (1~100)
+        cfg = {"audio_id": str(audio["audio_id"])}
+        for k in ("audio_volume", "video_volume"):
+            if audio.get(k) is not None:
+                cfg[k] = max(1, min(100, int(audio[k])))
+        fields["audio_configuration"] = json.dumps(cfg)
+    c = call("POST", f"{GRAPH}/{user_id}/media", data=fields)
     cid = c["id"]
     # 2) 영상 올리기
     with open(video_path, "rb") as f:
@@ -205,7 +213,7 @@ def main():
             if DRY_RUN:
                 print(f"[dry-run] would publish {post['id']} to @{username}")
                 continue
-            media_id, permalink = publish_reel(graph, token, user_id, video, post["caption"], post.get("share_to_feed", True))
+            media_id, permalink = publish_reel(graph, token, user_id, video, post["caption"], post.get("share_to_feed", True), post.get("audio"))
             post["status"] = "published"
             post["published_at"] = now_utc().isoformat(timespec="seconds")
             post["media_id"] = media_id
