@@ -25,7 +25,7 @@ except ApiError as e:
 items = res.get("data") or res.get("audio") or []
 print(f"[ok] {len(items)}곡 (검색어: {q or '인기'})")
 for it in items[:40]:
-    row = {k: it.get(k) for k in ("audio_id", "title", "display_artist", "duration_in_ms", "is_ads_eligible", "on_platform_audio_preview_link")}
+    row = {k: it.get(k) for k in ("audio_id", "title", "display_artist", "duration_in_ms", "download_url", "on_platform_audio_preview_link")}
     print("AUDIO " + json.dumps(row, ensure_ascii=False))
 if not items:
     print("RAW " + json.dumps({k: v for k, v in res.items() if k != "paging"}, ensure_ascii=False)[:800])
