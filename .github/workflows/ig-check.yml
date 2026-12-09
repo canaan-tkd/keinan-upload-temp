@@ -1,0 +1,22 @@
+name: ig-check
+
+# 토큰 3개가 맞는 계정 것인지 확인만 한다(게시 없음). Actions 탭에서 직접 실행.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Instagram tokens
+        env:
+          IG_TOKEN_ADULT: ${{ secrets.IG_TOKEN_ADULT }}
+          IG_TOKEN_KIDS: ${{ secrets.IG_TOKEN_KIDS }}
+          IG_TOKEN_COMBAT: ${{ secrets.IG_TOKEN_COMBAT }}
+          CHECK_ONLY: "1"
+        run: python3 ig/publish_ig.py

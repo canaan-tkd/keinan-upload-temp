@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""케이넌 태권도 인스타 릴스 자동 게시 (Instagram API with Instagram Login).
+"""케이넌 태권도 인스타 릴스 자동 게시 (Instagram API, 통합 로그인 토큰).
 
 ig/schedule.json 에서 게시 시간이 된 항목을 찾아 해당 계정에 릴스로 올린다.
 - 영상은 이 저장소에 있는 파일을 Meta 서버로 직접 업로드한다(resumable upload).
@@ -17,15 +17,16 @@ import urllib.parse
 import urllib.request
 
 API_VER = os.environ.get("IG_API_VERSION", "v25.0")
-GRAPH = f"https://graph.instagram.com/{API_VER}"
+GRAPH_FB = f"https://graph.facebook.com/{API_VER}"
+GRAPH_IG = f"https://graph.instagram.com/{API_VER}"
 RUPLOAD = f"https://rupload.facebook.com/ig-api-upload/{API_VER}"
 SCHEDULE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schedule.json")
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ACCOUNTS = {
-    "adult": {"secret": "IG_TOKEN_ADULT", "username": "taekwon_fight"},
-    "kids": {"secret": "IG_TOKEN_KIDS", "username": "canaan_tkd_kids"},
-    "combat": {"secret": "IG_TOKEN_COMBAT", "username": "canaan_tkd_combat"},
+    "adult": {"secret": "IG_TOKEN_ADULT", "username": "taekwon_fight", "ig_id": "17841448781802239"},
+    "kids": {"secret": "IG_TOKEN_KIDS", "username": "canaan_tkd_kids", "ig_id": "17841414497392114"},
+    "combat": {"secret": "IG_TOKEN_COMBAT", "username": "canaan_tkd_combat", "ig_id": "17841439790617583"},
 }
 MAX_ATTEMPTS = 3
 STALE_HOURS = 12
@@ -56,12 +57,27 @@ def call(method, url, params=None, data=None, headers=None, timeout=120):
         raise ApiError(f"HTTP {e.code}: {detail}") from None
 
 
-def who_am_i(token):
-    me = call("GET", f"{GRAPH}/me", {"fields": "user_id,username", "access_token": token})
-    return str(me.get("user_id") or me.get("id")), me.get("username", "")
+def who_am_i(token, ig_id):
+    """토큰이 어느 계정 것인지 확인한다. (graph 주소, 계정 ID, 계정 이름)을 돌려준다.
+
+    통합 로그인 토큰은 graph.facebook.com 에서, 예전 Instagram 로그인 토큰은
+    graph.instagram.com 에서 동작하므로 차례로 시도한다.
+    """
+    first = None
+    try:
+        me = call("GET", f"{GRAPH_FB}/{ig_id}", {"fields": "username", "access_token": token})
+        if me.get("username"):
+            return GRAPH_FB, ig_id, me["username"]
+    except ApiError as e:
+        first = e
+    try:
+        me = call("GET", f"{GRAPH_IG}/me", {"fields": "user_id,username", "access_token": token})
+        return GRAPH_IG, str(me.get("user_id") or me.get("id")), me.get("username", "")
+    except ApiError as e:
+        raise ApiError(f"facebook: {first} / instagram: {e}") from None
 
 
-def publish_reel(token, user_id, video_path, caption, share_to_feed=True):
+def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True):
     size = os.path.getsize(video_path)
     # 1) 컨테이너 만들기 (resumable)
     c = call("POST", f"{GRAPH}/{user_id}/media", data={
@@ -102,7 +118,29 @@ def publish_reel(token, user_id, video_path, caption, share_to_feed=True):
     return media_id, permalink
 
 
+def check():
+    """토큰만 확인한다(게시 없음). CHECK_ONLY=1 일 때 실행."""
+    bad = 0
+    for name, acct in ACCOUNTS.items():
+        token = os.environ.get(acct["secret"], "").strip()
+        if not token:
+            print(f"[none] {name}: {acct['secret']} 없음")
+            continue
+        try:
+            graph, uid, username = who_am_i(token, acct["ig_id"])
+            ok = username.lower() == acct["username"]
+            host = graph.split("/")[2]
+            print(f"[{'ok' if ok else 'WRONG'}] {name}: @{username} ({host})")
+            bad += 0 if ok else 1
+        except ApiError as e:
+            print(f"[fail] {name}: {str(e)[:300]}")
+            bad += 1
+    sys.exit(1 if bad else 0)
+
+
 def main():
+    if os.environ.get("CHECK_ONLY") == "1":
+        check()
     with open(SCHEDULE, encoding="utf-8") as f:
         sched = json.load(f)
     posts = sched.get("posts", [])
@@ -146,8 +184,8 @@ def main():
 
         try:
             if acct["secret"] not in identity:
-                identity[acct["secret"]] = who_am_i(token)
-            user_id, username = identity[acct["secret"]]
+                identity[acct["secret"]] = who_am_i(token, acct["ig_id"])
+            graph, user_id, username = identity[acct["secret"]]
             if username.lower() != acct["username"]:
                 post["status"] = "error"
                 post["note"] = f"토큰 계정({username})이 예상({acct['username']})과 다름 — 게시 안 함"
@@ -156,7 +194,7 @@ def main():
             if DRY_RUN:
                 print(f"[dry-run] would publish {post['id']} to @{username}")
                 continue
-            media_id, permalink = publish_reel(token, user_id, video, post["caption"], post.get("share_to_feed", True))
+            media_id, permalink = publish_reel(graph, token, user_id, video, post["caption"], post.get("share_to_feed", True))
             post["status"] = "published"
             post["published_at"] = now_utc().isoformat(timespec="seconds")
             post["media_id"] = media_id
