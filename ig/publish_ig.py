@@ -94,15 +94,23 @@ def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True,
             if audio.get(k) is not None:
                 cfg[k] = max(1, min(100, int(audio[k])))
         fields["audio_configuration"] = json.dumps(cfg)
+        # 인스타 음악은 영상 주소(video_url)로 올릴 때만 붙는다. 직접 올리기(resumable)에서는
+        # 오류 없이 음악만 빠진 채 게시됐다(2026-12-10 확인). 그래서 공개 저장소의 raw 주소를 넘긴다.
+        repo = os.environ.get("GITHUB_REPOSITORY", "canaan-tkd/keinan-upload-temp")
+        ref = os.environ.get("GITHUB_SHA", "main")
+        rel = os.path.relpath(video_path, REPO_ROOT).replace(os.sep, "/")
+        fields.pop("upload_type")
+        fields["video_url"] = f"https://raw.githubusercontent.com/{repo}/{ref}/{urllib.parse.quote(rel)}"
     c = call("POST", f"{GRAPH}/{user_id}/media", data=fields)
     cid = c["id"]
-    # 2) 영상 올리기
-    with open(video_path, "rb") as f:
-        call("POST", f"{RUPLOAD}/{cid}", data=f.read(), headers={
-            "Authorization": f"OAuth {token}",
-            "offset": "0",
-            "file_size": str(size),
-        }, timeout=600)
+    # 2) 영상 올리기 (video_url 방식이면 인스타가 직접 가져가므로 건너뛴다)
+    if "video_url" not in fields:
+        with open(video_path, "rb") as f:
+            call("POST", f"{RUPLOAD}/{cid}", data=f.read(), headers={
+                "Authorization": f"OAuth {token}",
+                "offset": "0",
+                "file_size": str(size),
+            }, timeout=600)
     # 3) 처리 끝날 때까지 기다리기 (최대 10분)
     status = ""
     for _ in range(60):
