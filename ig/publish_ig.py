@@ -77,7 +77,7 @@ def who_am_i(token, ig_id):
         raise ApiError(f"facebook: {first} / instagram: {e}") from None
 
 
-def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True, audio=None):
+def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True, audio=None, cover=None):
     size = os.path.getsize(video_path)
     # 1) 컨테이너 만들기 (resumable)
     fields = {
@@ -101,6 +101,11 @@ def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True,
         rel = os.path.relpath(video_path, REPO_ROOT).replace(os.sep, "/")
         fields.pop("upload_type")
         fields["video_url"] = f"https://raw.githubusercontent.com/{repo}/{ref}/{urllib.parse.quote(rel)}"
+    if cover:
+        # 썸네일(표지): 공개 저장소에 올린 JPG 의 raw 주소를 넘긴다
+        repo = os.environ.get("GITHUB_REPOSITORY", "canaan-tkd/keinan-upload-temp")
+        ref = os.environ.get("GITHUB_SHA", "main")
+        fields["cover_url"] = f"https://raw.githubusercontent.com/{repo}/{ref}/{urllib.parse.quote(cover)}"
     c = call("POST", f"{GRAPH}/{user_id}/media", data=fields)
     cid = c["id"]
     # 2) 영상 올리기 (video_url 방식이면 인스타가 직접 가져가므로 건너뛴다)
@@ -221,7 +226,7 @@ def main():
             if DRY_RUN:
                 print(f"[dry-run] would publish {post['id']} to @{username}")
                 continue
-            media_id, permalink = publish_reel(graph, token, user_id, video, post["caption"], post.get("share_to_feed", True), post.get("audio"))
+            media_id, permalink = publish_reel(graph, token, user_id, video, post["caption"], post.get("share_to_feed", True), post.get("audio"), post.get("cover"))
             post["status"] = "published"
             post["published_at"] = now_utc().isoformat(timespec="seconds")
             post["media_id"] = media_id
