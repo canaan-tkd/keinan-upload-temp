@@ -1,0 +1,30 @@
+name: ig-delete
+
+# 올라간 인스타 게시물 하나를 지운다(관장님 요청이 있을 때만 직접 실행).
+on:
+  workflow_dispatch:
+    inputs:
+      media_id:
+        description: "지울 게시물의 media id"
+        required: true
+      account:
+        description: "adult / kids / combat"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete Instagram media
+        env:
+          IG_TOKEN_ADULT: ${{ secrets.IG_TOKEN_ADULT }}
+          IG_TOKEN_KIDS: ${{ secrets.IG_TOKEN_KIDS }}
+          IG_TOKEN_COMBAT: ${{ secrets.IG_TOKEN_COMBAT }}
+          MEDIA_ID: ${{ github.event.inputs.media_id }}
+          ACCOUNT: ${{ github.event.inputs.account }}
+        run: python3 ig/delete_media.py
