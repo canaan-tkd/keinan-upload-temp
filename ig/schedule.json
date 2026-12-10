@@ -17,7 +17,21 @@
       "status": "published",
       "published_at": "2026-12-10T01:21:54+00:00",
       "media_id": "17933137494429108",
-      "permalink": "https://www.instagram.com/reel/Dgv9i8cu_Ai/"
+      "permalink": "https://www.instagram.com/reel/Dgv9i8cu_Ai/",
+      "note": "관장님 요청으로 삭제 대상(원본 배경 음악이 커서). API 삭제 권한 없음 — 관장님이 앱에서 직접 삭제"
+    },
+    {
+      "id": "20261210_02_adult",
+      "account": "adult",
+      "video": "up_20261210_02.mp4",
+      "caption": "여성 전용 왕초보반 2기, 1호님의 도복과 띠가 도착했습니다.\n흰 띠 하나로 시작하는 10주, 같이 응원해 주세요.\n\n처음이라 고민되시는 여성분들은 여성 전용 왕초보반 문의 : 프로필 링크 확인\n\n📍 포항 양덕동 천마로 60, 서경빌딩 2층\n#포항태권도 #포항성인태권도 #케이넌태권도 #여성전용왕초보반 #양덕동태권도",
+      "publish_at": "2026-12-10T10:24:21+09:00",
+      "share_to_feed": true,
+      "audio": {
+        "audio_id": "1388161098514399",
+        "title": "Happy Days - Giulio Cercato"
+      },
+      "status": "scheduled"
     }
   ]
 }
