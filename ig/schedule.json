@@ -1,4 +1,20 @@
 {
   "_설명": "인스타 릴스 예약표. Claude가 항목을 추가하고, GitHub Actions(ig-publish)가 게시 시간이 되면 올린다. account: adult=taekwon_fight, kids=canaan_tkd_kids, combat=canaan_tkd_combat. publish_at은 +09:00 한국 시간. status: scheduled → published / error / overdue_hold",
-  "posts": []
+  "posts": [
+    {
+      "id": "20261210_01_adult",
+      "account": "adult",
+      "video": "up_20261210_01.mp4",
+      "caption": "여성 전용 왕초보반 2기, 1호님의 도복과 띠가 도착했습니다.\n흰 띠 하나로 시작하는 10주, 같이 응원해 주세요.\n\n처음이라 고민되시는 여성분들은 여성 전용 왕초보반 문의 : 프로필 링크 확인\n\n📍 포항 양덕동 천마로 60, 서경빌딩 2층\n#포항태권도 #포항성인태권도 #케이넌태권도 #여성전용왕초보반 #양덕동태권도",
+      "publish_at": "2026-12-10T10:21:08+09:00",
+      "share_to_feed": true,
+      "audio": {
+        "audio_id": "1388161098514399",
+        "title": "Happy Days - Giulio Cercato",
+        "audio_volume": 15,
+        "video_volume": 100
+      },
+      "status": "scheduled"
+    }
+  ]
 }
