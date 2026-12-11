@@ -20,7 +20,7 @@ for q in [x.strip() for x in os.environ.get("QUERY", "").split("|") if x.strip()
         res = call("GET", f"{GRAPH_FB}/ig_audio", {"audio_type": "music", "user_id": acct["ig_id"], "access_token": token, "search_query": q})
     except ApiError as e:
         print(f"[fail] {q}: {str(e)[:300]}"); continue
-    for it in res.get("data") or []:
+    for it in res.get("data") or res.get("audio") or []:
         if str(it.get("audio_id")) in want and it.get("download_url"):
             found[str(it["audio_id"])] = it
 for aid in want:
