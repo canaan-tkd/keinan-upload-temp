@@ -1,0 +1,40 @@
+name: ig-audio-fetch
+
+# 인스타 음악 미리 듣기 파일을 받아 하루짜리 보관 파일로 넘긴다(게시 없음, 저장소에 넣지 않음).
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "검색어 (| 로 여러 개)"
+        default: "vivaldi"
+      ids:
+        description: "audio_id (쉼표로 구분)"
+        default: ""
+      account:
+        description: "adult / kids / combat"
+        default: "adult"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Fetch
+        env:
+          IG_TOKEN_ADULT: ${{ secrets.IG_TOKEN_ADULT }}
+          IG_TOKEN_KIDS: ${{ secrets.IG_TOKEN_KIDS }}
+          IG_TOKEN_COMBAT: ${{ secrets.IG_TOKEN_COMBAT }}
+          QUERY: ${{ github.event.inputs.query }}
+          IDS: ${{ github.event.inputs.ids }}
+          ACCOUNT: ${{ github.event.inputs.account }}
+        run: python3 ig/audio_fetch.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: preview/*.mp4
+          retention-days: 1
