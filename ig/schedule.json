@@ -137,7 +137,10 @@
         "audio_volume": 30,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-11T12:19:49+00:00",
+      "media_id": "18134555012479119",
+      "permalink": "https://www.instagram.com/reel/DgztoA6iCmq/"
     },
     {
       "id": "20261211_20_combat",
