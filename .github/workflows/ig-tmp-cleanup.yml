@@ -1,0 +1,16 @@
+name: ig-tmp-cleanup
+
+# 미리 듣기용 임시 브랜치(tmp-preview)를 지운다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: git push origin --delete tmp-preview || true
