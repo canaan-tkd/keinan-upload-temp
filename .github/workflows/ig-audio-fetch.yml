@@ -1,6 +1,6 @@
 name: ig-audio-fetch
 
-# 인스타 음악 미리 듣기 파일을 받아 하루짜리 보관 파일로 넘긴다(게시 없음, 저장소에 넣지 않음).
+# 인스타 음악 미리 듣기 파일을 받아 암호화해서 임시 브랜치로 넘긴다(게시 없음, 받은 뒤 브랜치 삭제).
 on:
   workflow_dispatch:
     inputs:
@@ -15,7 +15,7 @@ on:
         default: "adult"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fetch:
@@ -33,8 +33,16 @@ jobs:
           IDS: ${{ github.event.inputs.ids }}
           ACCOUNT: ${{ github.event.inputs.account }}
         run: python3 ig/audio_fetch.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: preview
-          path: preview/*.mp4
-          retention-days: 1
+      - name: Encrypt and hand over (암호화한 묶음만 임시 브랜치에 올린다)
+        run: |
+          tar cf p.tar preview
+          openssl rand -hex 32 > k.txt
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:k.txt -in p.tar -out p.enc
+          openssl pkeyutl -encrypt -pubin -inkey ig/preview_pub.pem -in k.txt -out k.enc
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan tmp-preview
+          git rm -rfq --cached .
+          git add -f p.enc k.enc
+          git commit -qm "tmp"
+          git push -qf origin tmp-preview
