@@ -318,8 +318,8 @@
         "video_volume": 100
       },
       "status": "scheduled",
-      "attempts": 1,
-      "note": "HTTP 500: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"AH8kyUe4d1CkXMrQeX__8oP\"}}"
+      "attempts": 2,
+      "note": "HTTP 500: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"Abh0NyDR-R4SrEydmBbZp9F\"}}"
     },
     {
       "id": "20261212_28_combat",
