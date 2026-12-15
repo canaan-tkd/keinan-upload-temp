@@ -357,7 +357,10 @@
         "audio_volume": 50,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-15T00:52:38+00:00",
+      "media_id": "17886803967627453",
+      "permalink": "https://www.instagram.com/reel/Dg8yKDfJCWv/"
     }
   ]
 }
