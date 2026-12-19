@@ -314,7 +314,7 @@
       "account": "combat",
       "video": "up_20261212_27.mp4",
       "caption": "포항 케이넌 태권도 격투기부, 관장님 바디 미트 영상이에요.\n미트를 향해 주먹을 뻗는 순간, 몸도 마음도 가벼워져요.\n포항에서 격투기 시작하고 싶다면 오늘 한 번 용기 내봐요. 응원할게요!\n\n격투기부 체험 및 문의 : 프로필 링크 확인\n\n📍 포항 양덕동 천마로 60, 서경빌딩 2층\n#포항케이넌태권도 #포항격투기 #포항태권도",
-      "publish_at": "2026-12-14T13:36:38+09:00",
+      "publish_at": "2026-12-19T20:16:53+09:00",
       "share_to_feed": true,
       "thumb": "th_20261212_27.jpg",
       "audio": {
@@ -323,9 +323,9 @@
         "audio_volume": 35,
         "video_volume": 100
       },
-      "status": "error",
-      "attempts": 3,
-      "note": "HTTP 500: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"AaXH9XGbEEpIV6-84A4pmZ1\"}}"
+      "status": "scheduled",
+      "attempts": 0,
+      "note": "12/19 관장 요청: 같은 음악으로 재시도"
     },
     {
       "id": "20261212_28_combat",
