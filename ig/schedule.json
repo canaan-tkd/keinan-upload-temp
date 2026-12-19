@@ -323,9 +323,11 @@
         "audio_volume": 35,
         "video_volume": 100
       },
-      "status": "scheduled",
+      "status": "published",
       "attempts": 0,
-      "note": "12/19 관장 요청: 같은 음악으로 재시도"
+      "published_at": "2026-12-19T11:19:18+00:00",
+      "media_id": "17959744656298435",
+      "permalink": "https://www.instagram.com/reel/DhINCDdS-CR/"
     },
     {
       "id": "20261212_28_combat",
