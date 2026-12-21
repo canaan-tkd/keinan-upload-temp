@@ -400,7 +400,10 @@
         "audio_volume": 15,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-21T10:35:50+00:00",
+      "media_id": "18132402517658105",
+      "permalink": "https://www.instagram.com/reel/DhNRoYSFIk_/"
     },
     {
       "id": "20261221_34_combat",
