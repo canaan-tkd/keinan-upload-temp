@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Use latest schedule (avoid double posting)
+        run: git fetch -q origin main && git checkout -q -B main origin/main
       - name: Publish due reels
         env:
           IG_TOKEN_ADULT: ${{ secrets.IG_TOKEN_ADULT }}
