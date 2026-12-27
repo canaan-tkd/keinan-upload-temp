@@ -641,7 +641,10 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-27T10:39:27+00:00",
+      "media_id": "17947694691394300",
+      "permalink": "https://www.instagram.com/reel/Dhcu2laB2OV/"
     },
     {
       "id": "20261227_76_combat",
@@ -656,7 +659,9 @@
         "audio_volume": 23,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "scheduled",
+      "attempts": 1,
+      "note": "container ERROR: Error: Media upload has failed with error code 2207077"
     },
     {
       "id": "20261227_43_kids",
@@ -671,7 +676,10 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-27T10:41:21+00:00",
+      "media_id": "18126329068987365",
+      "permalink": "https://www.instagram.com/reel/DhcvEIthPmG/"
     },
     {
       "id": "20261227_47_adult",
