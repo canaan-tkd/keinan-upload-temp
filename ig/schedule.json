@@ -587,7 +587,10 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-27T03:16:25+00:00",
+      "media_id": "18001222110061121",
+      "permalink": "https://www.instagram.com/reel/Dhb8Jbah1KR/"
     },
     {
       "id": "20261227_74_combat",
@@ -602,7 +605,10 @@
         "audio_volume": 31,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-27T03:17:06+00:00",
+      "media_id": "18123999082799637",
+      "permalink": "https://www.instagram.com/reel/Dhb8O2LBphW/"
     },
     {
       "id": "20261227_41_kids",
@@ -617,7 +623,9 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "scheduled",
+      "attempts": 1,
+      "note": "facebook: HTTP 400: {\"error\":{\"message\":\"Unsupported get request. Object with ID '17841414497392114' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api\",\"code\":100,"
     },
     {
       "id": "20261227_59_adult",
