@@ -551,7 +551,10 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-27T00:39:53+00:00",
+      "media_id": "18118785866140445",
+      "permalink": "https://www.instagram.com/reel/DhbqPAXznf-/"
     },
     {
       "id": "20261227_78_combat",
@@ -566,7 +569,10 @@
         "audio_volume": 20,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-27T00:40:48+00:00",
+      "media_id": "17937066855165915",
+      "permalink": "https://www.instagram.com/reel/DhbqUdaKB49/"
     }
   ]
 }
