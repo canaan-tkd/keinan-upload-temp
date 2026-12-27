@@ -13,12 +13,27 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: ig-publish
-  cancel-in-progress: false
-
 jobs:
+  # 예약 실행이 드물게 켜져도 게시 시간을 맞추려고, 다음 게시 시간까지 기다린다(직접 실행은 바로 넘어감).
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'schedule'
+        with:
+          sparse-checkout: ig
+      - name: Wait until next due time
+        if: github.event_name == 'schedule'
+        run: python3 ig/wait_due.py
+
   publish:
+    needs: wait
+    if: ${{ !cancelled() }}
+    # 동시에 두 번 올리지 않도록 게시 단계만 한 번에 하나씩 실행
+    concurrency:
+      group: ig-publish
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
