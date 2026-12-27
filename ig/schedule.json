@@ -623,9 +623,8 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled",
-      "attempts": 1,
-      "note": "facebook: HTTP 400: {\"error\":{\"message\":\"Unsupported get request. Object with ID '17841414497392114' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api\",\"code\":100,"
+      "status": "paused",
+      "note": "초등부 계정 연결 오류(2026-12-27 확인) — 연결 고친 뒤 시간 다시 정해 scheduled로 바꿀 것"
     },
     {
       "id": "20261227_59_adult",
@@ -670,7 +669,8 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "paused",
+      "note": "초등부 계정 연결 오류(2026-12-27 확인) — 연결 고친 뒤 시간 다시 정해 scheduled로 바꿀 것"
     },
     {
       "id": "20261227_47_adult",
@@ -715,7 +715,8 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "paused",
+      "note": "초등부 계정 연결 오류(2026-12-27 확인) — 연결 고친 뒤 시간 다시 정해 scheduled로 바꿀 것"
     },
     {
       "id": "20261227_57_adult",
@@ -760,7 +761,8 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "paused",
+      "note": "초등부 계정 연결 오류(2026-12-27 확인) — 연결 고친 뒤 시간 다시 정해 scheduled로 바꿀 것"
     },
     {
       "id": "20261227_48_adult",
@@ -805,7 +807,8 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "paused",
+      "note": "초등부 계정 연결 오류(2026-12-27 확인) — 연결 고친 뒤 시간 다시 정해 scheduled로 바꿀 것"
     },
     {
       "id": "20261227_63_adult",
@@ -850,7 +853,8 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "paused",
+      "note": "초등부 계정 연결 오류(2026-12-27 확인) — 연결 고친 뒤 시간 다시 정해 scheduled로 바꿀 것"
     },
     {
       "id": "20261227_51_adult",
