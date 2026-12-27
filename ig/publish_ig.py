@@ -25,7 +25,9 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ACCOUNTS = {
     "adult": {"secret": "IG_TOKEN_ADULT", "username": "taekwon_fight", "ig_id": "17841448781802239"},
-    "kids": {"secret": "IG_TOKEN_KIDS", "username": "canaan_tkd_kids", "ig_id": "17841414497392114"},
+    "kids": {"secret": "IG_TOKEN_KIDS", "username": "canaan_tkd_kids", "ig_id": "17841414497392114",
+             # 2026-12-27 관장이 taekwon_fight 와 canaan_tkd_kids 를 한 포트폴리오로 함께 연결했다. 초등부 토큰이 막히면 이 토큰을 쓴다.
+             "fallback": "IG_TOKEN_ADULT"},
     "combat": {"secret": "IG_TOKEN_COMBAT", "username": "canaan_tkd_combat", "ig_id": "17841439790617583"},
 }
 MAX_ATTEMPTS = 3
@@ -75,6 +77,27 @@ def who_am_i(token, ig_id):
         return GRAPH_IG, str(me.get("user_id") or me.get("id")), me.get("username", "")
     except ApiError as e:
         raise ApiError(f"facebook: {first} / instagram: {e}") from None
+
+
+def identify(acct):
+    """이 계정에 쓸 토큰을 고른다. (토큰, graph 주소, 계정 ID, 계정 이름, 비밀값 이름)을 돌려준다.
+
+    자기 토큰을 먼저 쓰고, 안 되면 fallback 토큰을 쓴다. 계정 이름이 정확히 맞는 토큰만 고른다.
+    """
+    first = None
+    for secret in (acct["secret"], acct.get("fallback")):
+        token = os.environ.get(secret or "", "").strip()
+        if not token:
+            continue
+        try:
+            graph, uid, username = who_am_i(token, acct["ig_id"])
+        except ApiError as e:
+            first = first or e
+            continue
+        if username.lower() == acct["username"]:
+            return token, graph, uid, username, secret
+        first = first or ApiError(f"토큰 계정({username})이 예상({acct['username']})과 다름 — 게시 안 함")
+    raise first or ApiError(f"{acct['secret']} 없음")
 
 
 def publish_reel(GRAPH, token, user_id, video_path, caption, share_to_feed=True, audio=None, cover=None):
@@ -159,11 +182,10 @@ def check():
             except ApiError:
                 pass
         try:
-            graph, uid, username = who_am_i(token, acct["ig_id"])
-            ok = username.lower() == acct["username"]
-            host = graph.split("/")[2]
-            print(f"[{'ok' if ok else 'WRONG'}] {name}: @{username} ({host}) / 읽을 수 있는 계정: {can}")
-            bad += 0 if ok else 1
+            tok, graph, uid, username, secret = identify(acct)
+            # 게시 권한도 확인한다(읽기만 하는 요청, 게시 없음)
+            lim = call("GET", f"{graph}/{uid}/content_publishing_limit", {"fields": "quota_usage", "access_token": tok})
+            print(f"[ok] {name}: @{username} ({graph.split('/')[2]}, {secret}) / {acct['secret']}로 읽을 수 있는 계정: {can} / 게시 한도 조회: {lim.get('data')}")
         except ApiError as e:
             print(f"[fail] {name}: 읽을 수 있는 계정: {can} / {str(e)[:300]}")
             bad += 1
@@ -215,9 +237,9 @@ def main():
             continue
 
         try:
-            if acct["secret"] not in identity:
-                identity[acct["secret"]] = who_am_i(token, acct["ig_id"])
-            graph, user_id, username = identity[acct["secret"]]
+            if post["account"] not in identity:
+                identity[post["account"]] = identify(acct)
+            token, graph, user_id, username, _ = identity[post["account"]]
             if username.lower() != acct["username"]:
                 post["status"] = "error"
                 post["note"] = f"토큰 계정({username})이 예상({acct['username']})과 다름 — 게시 안 함"
