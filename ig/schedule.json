@@ -786,7 +786,10 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-28T10:19:43+00:00",
+      "media_id": "18129174232916586",
+      "permalink": "https://www.instagram.com/reel/DhfRY1tBkGi/"
     },
     {
       "id": "20261227_48_adult",
@@ -801,7 +804,10 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-28T10:20:24+00:00",
+      "media_id": "18103697993406724",
+      "permalink": "https://www.instagram.com/reel/DhfRd6cBYnM/"
     },
     {
       "id": "20261227_75_combat",
@@ -816,7 +822,10 @@
         "audio_volume": 27,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-28T10:21:03+00:00",
+      "media_id": "17958729786057664",
+      "permalink": "https://www.instagram.com/reel/DhfRjQPqxL-/"
     },
     {
       "id": "20261227_45_kids",
