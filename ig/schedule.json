@@ -750,7 +750,10 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-28T03:39:51+00:00",
+      "media_id": "18353871595260225",
+      "permalink": "https://www.instagram.com/reel/DhejoBqBPli/"
     },
     {
       "id": "20261227_79_combat",
@@ -765,7 +768,10 @@
         "audio_volume": 28,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-28T03:40:54+00:00",
+      "media_id": "17923454241492049",
+      "permalink": "https://www.instagram.com/reel/DhejtPIBs0Y/"
     },
     {
       "id": "20261227_42_kids",
