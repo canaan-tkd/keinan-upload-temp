@@ -909,7 +909,10 @@
         "audio_volume": 1,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-29T03:42:27+00:00",
+      "media_id": "17887877556629963",
+      "permalink": "https://www.instagram.com/reel/DhhIt_Bp-p4/"
     },
     {
       "id": "20261227_73_combat",
@@ -924,7 +927,10 @@
         "audio_volume": 19,
         "video_volume": 100
       },
-      "status": "scheduled"
+      "status": "published",
+      "published_at": "2026-12-29T03:44:33+00:00",
+      "media_id": "18660134401008914",
+      "permalink": "https://www.instagram.com/reel/DhhIzbOOS6K/"
     },
     {
       "id": "20261227_60_adult",
